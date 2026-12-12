@@ -1,0 +1,4 @@
+// Node.js 18+ optional CLI. No npm packages.
+const fs=require('node:fs');const path=require('node:path');const vm=require('node:vm');
+const dir=__dirname;const ctx=vm.createContext({TextEncoder,Blob});vm.runInContext(fs.readFileSync(path.join(dir,'engine.js'),'utf8')+fs.readFileSync(path.join(dir,'compiler.js'),'utf8'),ctx);
+(async()=>{const input=process.argv[2];if(!input)throw Error('Usage: node build.cjs config.json [output.zip]');const config=JSON.parse(fs.readFileSync(input,'utf8'));const files=ctx.compile(config);const zip=ctx.zipFiles(files);const output=process.argv[3]||config.namespace+'_nce.zip';fs.writeFileSync(output,Buffer.from(await zip.arrayBuffer()));console.log(`Wrote ${output}: ${Object.keys(files).length} files`);})().catch(e=>{console.error(e.message);process.exitCode=1});
